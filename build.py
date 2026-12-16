@@ -26,10 +26,19 @@ STATIC = os.path.join(ROOT, "static")
 
 SITE_URL = "https://masondmitchell.com"
 NAME = "Mason Mitchell"
-TAGLINE = "Robotics engineer: motion planning, trajectory optimization and control"
+TAGLINE = "Mason Mitchell, robotics engineer working on motion planning and trajectory optimization."
 EMAIL = "mason.mitchellzone@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/mason-davis-mitchell/"
+GITHUB = "https://github.com/MasonDMitchell"
+# Papers listed on the home and About pages: (title, link)
+PAPERS = [
+    ("Real-Time Magnetic Sensing for Soft 3-DoF Continuum Robots", "https://digital.wpi.edu/downloads/794081609"),
+    ("Design and Control of a Tunable-Stiffness Coiled-Spring Actuator", "https://repository.upenn.edu/server/api/core/bitstreams/afd6c54b-baef-40be-b903-1339db5950a6/content"),
+    ("Fast Probabilistic 3-D Curvature Proprioception with a Magnetic Soft Sensor", "https://par.nsf.gov/servlets/purl/10309158"),
+]
+RESUME = "files/resume.pdf"  # drop a PDF here and a Resume link appears
 CATEGORIES = ["Research", "Coursework", "Independent Projects"]
+
 
 # --preview builds a copy for viewing without the Wix images downloaded yet,
 # with links that end in index.html.
@@ -140,11 +149,14 @@ def nice_date(d):
     return date(y, m, 1).strftime("%B %Y")
 
 
-def page(title, body, prefix, active="", desc=TAGLINE, path=""):
-    cur = ' aria-current="page"'
-    nav = "".join(
-        f'<a href="{href(p, prefix)}"{cur if active == n else ""}>{n}</a>'
-        for n, p in [("Home", ""), ("Projects", "projects/"), ("About", "about/")])
+def page(title, body, prefix, desc=TAGLINE, path=""):
+    links = [("Projects", href("projects/", prefix)), ("About", href("about/", prefix))]
+    if os.path.exists(os.path.join(STATIC, RESUME)):
+        links.append(("Resume", prefix + RESUME))
+    links += [("GitHub", GITHUB), ("LinkedIn", LINKEDIN), ("Email", "mailto:" + EMAIL)]
+    nav = " ".join(
+        f'<a href="{u}"{" target=\"_blank\" rel=\"noopener\"" if u.startswith("http") else ""}>{n}</a>'
+        for n, u in links)
     full = title if title == NAME else f"{title} | {NAME}"
     extra = '<meta name="claude:search" content="Mason Mitchell portfolio site preview">' if PREVIEW else ""
     return f"""<!DOCTYPE html>
@@ -156,36 +168,55 @@ def page(title, body, prefix, active="", desc=TAGLINE, path=""):
 <meta name="description" content="{html.escape(desc)}">
 <meta property="og:title" content="{html.escape(full)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:url" content="{SITE_URL}/{path}">
-<link rel="canonical" href="{SITE_URL}/{path}">
 <link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{prefix}css/style.css">
 {extra}
 </head>
 <body>
-<header class="site"><div class="wrap">
-<a class="brand" href="{href('', prefix)}">{NAME}</a>
+<div class="page">
+<header class="site">
+<a class="name" href="{href('', prefix)}">{NAME}</a>
 <nav>{nav}</nav>
-</div></header>
-<main class="wrap">
+</header>
+<main>
 {body}
 </main>
-<footer class="site"><div class="wrap">
-<span>&copy; {date.today().year} {NAME}</span>
-<span><a href="mailto:{EMAIL}">Email</a> &middot; <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></span>
-</div></footer>
+<footer class="site">
+<p>{NAME} &middot; <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+</footer>
+</div>
 </body>
 </html>
 """
 
 
-def card(p, prefix):
-    cover = p.get("cover") or ""
-    pic = image(cover, prefix, alt="") if cover else placeholder(p["category"])
-    return (f'<a class="card" data-cat="{html.escape(p["category"])}" href="{href("post/" + p["slug"] + "/", prefix)}">'
-            f'<div class="thumb">{pic}</div>'
-            f'<div class="card-body"><span class="kicker">{html.escape(p["category"])} &middot; {nice_date(p["date"])}</span>'
-            f'<h3>{html.escape(p["title"])}</h3></div></a>')
+def year(p):
+    return p["date"][:4]
+
+
+def project_list(posts, prefix, group="year"):
+    out, last = [], None
+    keyf = year if group == "year" else (lambda p: p["category"])
+    for p in posts:
+        k = keyf(p)
+        if k != last:
+            if last is not None:
+                out.append("</ul>")
+            out.append(f'<h3 class="group">{html.escape(k)}</h3><ul class="projects">')
+            last = k
+        link = href("post/" + p["slug"] + "/", prefix)
+        cover = p.get("cover") or ""
+        thumb = f'<a class="thumb" href="{link}" tabindex="-1" aria-hidden="true">{image(cover, prefix)}</a>' if cover else ""
+        meta = nice_date(p["date"]) if group != "year" else p["category"]
+        out.append(f'<li>{thumb}<div><a class="title" href="{link}">{html.escape(p["title"])}</a>'
+                   f'<p>{inline(p.get("summary", ""), prefix)}</p><p class="meta">{html.escape(meta)}</p></div></li>')
+    out.append("</ul>")
+    return "\n".join(out)
+
+
+def papers(prefix):
+    items = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{html.escape(t)}</a></li>' for t, u in PAPERS)
+    return f'<ul class="papers">{items}</ul>'
 
 
 def write(rel, text):
@@ -198,12 +229,11 @@ def write(rel, text):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    # copy static files (css, images, files, CNAME, .nojekyll)
     for dirpath, _, files in os.walk(STATIC):
         for f in files:
             src = os.path.join(dirpath, f)
             rel = os.path.relpath(src, STATIC)
-            if PREVIEW and rel in ("CNAME",):
+            if PREVIEW and (rel == "CNAME" or rel.startswith("videos")):
                 continue
             dst = os.path.join(OUT, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -217,81 +247,69 @@ def main():
             posts.append(meta)
     posts.sort(key=lambda p: p["date"], reverse=True)
 
-    # post pages, kept at /post/<slug>/ so links to the old Wix site still work
+    # project pages, kept at /post/<slug>/ so links to the old Wix site still work
     for i, p in enumerate(posts):
         pre = "../../"
-        tags = "".join(f"<li>{html.escape(t.strip())}</li>" for t in p.get("tags", "").split(",") if t.strip())
+        tags = ", ".join(html.escape(t.strip()) for t in p.get("tags", "").split(",") if t.strip())
         newer = posts[i - 1] if i > 0 else None
         older = posts[i + 1] if i + 1 < len(posts) else None
         pn = '<nav class="pager">'
-        pn += (f'<a href="{href("post/" + newer["slug"] + "/", pre)}"><small>Newer</small>{html.escape(newer["title"])}</a>' if newer else "<span></span>")
-        pn += (f'<a class="older" href="{href("post/" + older["slug"] + "/", pre)}"><small>Older</small>{html.escape(older["title"])}</a>' if older else "<span></span>")
+        pn += (f'<a href="{href("post/" + newer["slug"] + "/", pre)}">&larr; {html.escape(newer["title"])}</a>' if newer else "<span></span>")
+        pn += (f'<a class="older" href="{href("post/" + older["slug"] + "/", pre)}">{html.escape(older["title"])} &rarr;</a>' if older else "<span></span>")
         pn += "</nav>"
-        first_para = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", p["body"].split("\n\n")[0])[:155]
         body = f"""<article class="post">
-<a class="back" href="{href('projects/', pre)}">&larr; All projects</a>
-<p class="kicker">{html.escape(p['category'])} &middot; {nice_date(p['date'])}</p>
 <h1>{html.escape(p['title'])}</h1>
-<ul class="tags">{tags}</ul>
-<div class="prose">
+<p class="meta">{nice_date(p['date'])} &middot; {html.escape(p['category'])}{' &middot; ' + tags if tags else ''}</p>
 {render_body(p['body'], pre)}
-</div>
 {pn}
 </article>"""
         write(f"post/{p['slug']}/index.html",
-              page(p["title"], body, pre, "Projects", desc=first_para, path=f"post/{p['slug']}/"))
+              page(p["title"], body, pre, desc=p.get("summary", TAGLINE), path=f"post/{p['slug']}/"))
 
-    # projects page with category filter
-    chips = '<button class="chip" aria-pressed="true" data-f="all">All</button>' + "".join(
-        f'<button class="chip" aria-pressed="false" data-f="{c}">{c}</button>' for c in CATEGORIES)
-    grid = "".join(card(p, "../") for p in posts)
-    body = f"""<section class="page-head"><h1>Projects</h1>
-<p>Research, coursework and independent projects in robotics, from soft-robot sensing to drone trajectory optimization.</p>
-<div class="chips" role="group" aria-label="Filter by category">{chips}</div></section>
-<section class="grid" id="grid">{grid}</section>
-<script>
-document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{{
-  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  const f=b.dataset.f;
-  document.querySelectorAll('#grid .card').forEach(c=>c.hidden=!(f==='all'||c.dataset.cat===f));
-}}));
-</script>"""
-    write("projects/index.html", page("Projects", body, "../", "Projects", path="projects/"))
+    # all projects, by category
+    ordered = [p for c in CATEGORIES for p in posts if p["category"] == c]
+    body = f"""<h1>Projects</h1>
+<p>Everything I've put up so far, newest first in each section.</p>
+{project_list(ordered, "../", group="category")}"""
+    write("projects/index.html", page("Projects", body, "../", path="projects/"))
 
-    # about page
+    # about
     meta, about = parse(os.path.join(CONTENT, "about.md"))
     about = re.sub(r"<!--.*?-->", "", about, flags=re.S).strip()
     photo = image(meta["photo"], "../", alt="Mason Mitchell", cls="portrait") if meta.get("photo") else ""
-    body = f"""<section class="about">
-<div class="about-photo">{photo}</div>
-<div class="prose"><h1>About me</h1>
-{render_body(about, '../')}
-<ul class="facts">
-<li><strong>Education</strong> MSE in Robotics, University of Pennsylvania &middot; BS in Robotics Engineering, WPI (2023)</li>
-<li><strong>Contact</strong> <a href="mailto:{EMAIL}">{EMAIL}</a> &middot; <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></li>
-</ul></div>
-</section>"""
-    write("about/index.html", page("About", body, "../", "About", path="about/"))
+    body = f"""<h1>About</h1>
+<div class="intro">{photo}<div>{render_body(about, '../')}</div></div>
+<h2>Education</h2>
+<ul class="plain">
+<li><strong>University of Pennsylvania</strong>, MSE in Robotics</li>
+<li><strong>Worcester Polytechnic Institute</strong>, BS in Robotics Engineering, 2023</li>
+</ul>
+<h2>Papers</h2>
+{papers('../')}
+<h2>Get in touch</h2>
+<p>Email me at <a href="mailto:{EMAIL}">{EMAIL}</a>, or find me on <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a> and <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a>.</p>"""
+    write("about/index.html", page("About", body, "../", path="about/"))
 
-    # home page
-    recent = "".join(card(p, "") for p in posts[:3])
-    body = f"""<section class="hero">
-<p class="kicker">Portfolio</p>
-<h1>{NAME}</h1>
-<p class="lede">Robotics engineer working on motion planning, trajectory optimization and control. MSE in Robotics at the University of Pennsylvania and BS in Robotics Engineering from WPI.</p>
-<p class="actions"><a class="btn primary" href="{href('projects/', '')}">See projects</a>
-<a class="btn" href="mailto:{EMAIL}">Email me</a>
-<a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
-</section>
-<section><div class="section-head"><h2>Recent projects</h2><a href="{href('projects/', '')}">All projects &rarr;</a></div>
-<div class="grid">{recent}</div></section>"""
-    write("index.html", page(NAME, body, "", "Home", path=""))
+    # home: everything on one page
+    hello = render_body(about.split("\n\n")[0], "")
+    photo = image(meta["photo"], "", alt="Mason Mitchell", cls="portrait") if meta.get("photo") else ""
+    body = f"""<section class="intro">{photo}<div>
+<h1>Hi, I'm Mason.</h1>
+{hello}
+<p><a href="{href('about/', '')}">More about me</a></p>
+</div></section>
+<h2 id="projects">Projects</h2>
+{project_list(posts, "")}
+<h2 id="papers">Papers</h2>
+{papers('')}
+<h2 id="contact">Get in touch</h2>
+<p>The best way to reach me is email: <a href="mailto:{EMAIL}">{EMAIL}</a>. I'm also on <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a> and <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a>.</p>"""
+    write("index.html", page(NAME, body, "", path=""))
 
-    # 404 (GitHub Pages serves this for any missing path, so use root links)
     pre404 = "" if PREVIEW else "/"
     write("404.html", page("Page not found",
-          f'<section class="page-head"><h1>Page not found</h1><p>That page moved or no longer exists. '
-          f'<a href="{href("projects/", pre404)}">Browse all projects</a> or go <a href="{href("", pre404) if PREVIEW else "/"}">home</a>.</p></section>',
+          f'<h1>Page not found</h1><p>That page moved or doesn\'t exist anymore. '
+          f'Try the <a href="{href("projects/", pre404)}">project list</a> or the <a href="{href("", pre404) if PREVIEW else "/"}">home page</a>.</p>',
           pre404, path="404.html"))
 
     if not PREVIEW:

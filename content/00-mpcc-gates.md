@@ -4,17 +4,20 @@ title: MPCC for Time-Optimal Trajectories Given Untrustworthy Gate Locations
 date: 2026-12-02
 category: Coursework
 tags: Drones, Trajectory Optimization, Simulation
-cover: images/mpcc/min-snap-trajectories.jpg
+cover: images/mpcc/two-gate-thumb.png
+summary: Flying a drone through gates as fast as possible when you don't know exactly where the gates are. I wrote the trajectory optimizer and the online replanning. Class project, all in simulation.
 ---
-The goal of this project was to fly a quadrotor through a course of gates as quickly as possible while respecting the drone's dynamics and control limits. The catch is that the gate locations can't be trusted. Before flight we only know a region that each gate sits in, plus a larger region that reveals the gate's true position once the drone reaches it, a rough stand-in for a perception stack. That means flying near the dynamic limits while solving near-optimal trajectories online. This was a team project with Shahnaz Mohideen and Paul Rizzo for MEAM 5170 at Penn, and all flights were in simulation.
+We wanted to fly a quadrotor through a course of gates as fast as possible without breaking the drone's dynamics or control limits. The twist is that we don't know exactly where the gates are. Before the flight we only get a region each gate sits in, plus a bigger region around it that reveals the real gate position once the drone flies into it (a rough stand-in for a perception stack). So the drone has to fly near its limits and replan quickly mid-flight. This was a team project with Shahnaz Mohideen and Paul Rizzo for MEAM 5170 at Penn, and all flights were in simulation.
 
 @placeholder-video images/mpcc/sim-flight.jpg | Simulated flight through the gate course. A video of the flight is coming soon.
 
-## My part: time-optimal trajectories with shared observation points
+## The trajectory optimizer (my part)
 
-I wrote the trajectory optimizer, in Python using Drake's IPOPT interface. Each segment of the path is a 7th-order polynomial per axis, so the trajectory is smooth through snap. Instead of planning for one guessed gate position, the optimizer samples many possible gate locations and plans a trajectory for every sample at once. All samples share a single observation point before each gate, where position, velocity, acceleration and jerk must match across samples. The drone can fly one common path up to the observation point, see where the gate really is, and continue on the branch that fits.
+I wrote the trajectory optimizer in Python, using Drake's IPOPT interface. Each segment of the path is a 7th-order polynomial per axis, so the trajectory is smooth through snap. Instead of planning for one guessed gate position, the optimizer samples many possible gate locations and plans a trajectory for every sample at once. All samples share a single observation point before each gate, where position, velocity, acceleration and jerk must match across samples. The drone can fly one common path up to the observation point, see where the gate really is, and continue on the branch that fits.
 
-@img images/mpcc/shared-observation-points.jpg | Sampled gate locations branching from shared observation points.
+@img images/mpcc/two-gate-example.png | A two-gate example. Each gate could be anywhere in its red uncertainty region, so the optimizer plans to a set of sampled gates (orange) and joins them at shared observation points (purple) before each gate.
+
+@img images/mpcc/shared-observation-points.jpg | The idea: one optimization over all the sampled courses, minimizing total time and snap.
 
 The optimizer minimizes total segment time plus a weighted snap cost, summed over all samples. Its decision variables are the polynomial coefficients, the segment durations and the shared observation states. The constraints are:
 
@@ -29,13 +32,13 @@ The optimizer minimizes total segment time plus a weighted snap cost, summed ove
 
 My optimizer also runs online: once the drone reaches an observation region and the true gate location is revealed, it replans the trajectory to the gate's true position.
 
-@img images/mpcc/online-replanning.jpg | Replanning online once the true gate location is revealed.
+@img images/mpcc/pipeline.png | How it fits together. The trajectory and observation points are solved offline. In flight, MPCC tracks the plan, and at each observation point the replanner plans from the current state through the observed gate to the next observation point.
 
 ## Tracking with MPCC
 
 My teammates built the tracking controller using Model Predictive Contouring Control (MPCC), which maximizes progress along a path within a time horizon while tracking the path's shape. We added a Gaussian cost around the gate positions so the drone follows the path closely enough to pass through each gate.
 
-@img images/mpcc/poster-trajectory-and-pipeline.jpg | How the course is flown: time-optimal trajectory with observation points, tracked by MPCC.
+@img images/mpcc/full-course.png | Min-snap trajectories through the full six-gate course.
 
 ## Results
 
@@ -78,6 +81,8 @@ The observation states settle as the number of sampled gate courses grows. Diffe
 <tr><td>40</td><td>ref</td><td>ref</td><td>ref</td></tr>
 </tbody>
 </table>
+
+@img images/mpcc/observation-points-vs-samples.png | Observation-point position, velocity, acceleration and jerk for each gate as the number of sampled courses grows.
 
 ## Future work
 

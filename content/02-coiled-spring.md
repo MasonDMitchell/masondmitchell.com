@@ -5,6 +5,7 @@ date: 2023-05-29
 category: Research
 tags: Robots
 cover: 2281de_9c5ed7c32a5d4de6a2d9b517a70a41b7~mv2.gif
+summary: An actuator that changes its stiffness up to 20x by changing the number of layers in a coiled spring.
 ---
 In [this paper](https://repository.upenn.edu/server/api/core/bitstreams/afd6c54b-baef-40be-b903-1339db5950a6/content) we propose a novel design for a lightweight and compact tunable stiffness actuator capable of stiffness changes up to 20x. The design is based on the concept of a coiled spring, where changes in the number of layers in the spring change the bulk stiffness in a near linear fashion. We present an elastica nested rings model for the deformation of the proposed actuator and empirically verify that the designed stiffness-changing spring abides by this model. Using the resulting model, we design a physical prototype of the tunable-stiffness coiled-spring actuator and discuss the effect of design choices on the resulting achievable stiffness range and resolution. In the future, this actuator design could be useful in a wide variety of soft robotics applications, where fast, controllable, and local stiffness change is required over a large range of stiffnesses.
 

@@ -5,6 +5,7 @@ date: 2021-12-18
 category: Coursework
 tags: Robots, ROS
 cover: 2281de_deb3865e9d5649c59463eab33462e9d1~mv2.png
+summary: A TurtleBot that maps an unknown space with frontier exploration, localizes with AMCL, and paths to goals with A*.
 ---
 By the end of this project, the robot was able to complete all six of the defined objectives: localize the robot in the world, drive around the map while avoiding obstacles, find interesting areas to expand the map, find optimal path to the interesting point, identify when the map is complete, navigate back to a point in the map.
 

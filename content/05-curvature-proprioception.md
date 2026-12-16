@@ -5,6 +5,7 @@ date: 2021-08-23
 category: Research
 tags: Robots
 cover: 2281de_31d3c4bbef7643aaaaca2f9cb68835be~mv2.png
+summary: A particle filter paired with magnetic simulation to quickly estimate how a soft body is bending.
 ---
 [This paper](https://par.nsf.gov/servlets/purl/10309158) introduces a cost-effective and high speed approach for predicting a 2-DOF bend parameterization for soft bodies through a magnetic and constant curvature system. We propose a design for a probabilistic particle filter that can be paired with magnetic simulations to produce highly accurate and fast pose information for parameter-constrained magnets. We include the design, fabrication, modeling, and experimental results of a physical sensor with the ability to produce both bend directionality and bend magnitude results with a speed of ~60Hz. The proposed design consists of a magnet and tri-axis Hall effect sensor embedded in a soft silicone body. We demonstrate the effectiveness of this system through real-world interaction tests.
 

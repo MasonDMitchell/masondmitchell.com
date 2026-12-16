@@ -5,6 +5,7 @@ date: 2023-06-01
 category: Research
 tags: Robots
 cover: 2281de_7adf3b7b6cf44cff894037d7c8d3f2b5~mv2.png
+summary: A magnetic sensor for estimating the 3-DoF pose of a soft origami continuum robot in real time.
 ---
 Designing accurate and real time sensing systems for continuum robots is difficult because of their high degrees of freedom. [This paper](https://digital.wpi.edu/downloads/794081609) proposes a magnetic field sensing solution for 3-DoF pose estimation of soft continuum robots. We investigated our sensor inside an origami continuum robot, capable of 3-DoF constant curvature motion. Using motion capture, we validate our sensing solution in this system, and we measure sensing errors of less than 1.6mm. Our experiments also demonstrate the sensor’s accuracy during external object contact and unmodeled shape deformation. This application uses a custom high speed particle filter that runs in excess of 2 kHz, allowing this system to be applicable for real time feedback control of continuum robots.
 

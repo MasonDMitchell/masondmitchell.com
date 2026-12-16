@@ -5,6 +5,7 @@ date: 2021-01-10
 category: Independent Projects
 tags: Python, Simulation, Drones, SAR
 cover: 2281de_fc34258be79449728c1ee2fd86fd9d4a~mv2.gif
+summary: A simple RADAR simulator for testing SAR imaging, modeled on a PulsON 440 mounted to a drone.
 ---
 This project is a very simple RADAR simulation tool designed for basic SAR imaging testing. Due to the simple nature of the RADAR simulation, methods such as fourier backprojection may not work, however they haven't been tested. The simulated RADAR was modeled from a PulsON 440 RADAR module, mounted to a drone, looking at trihedral corner reflectors in empty space. However, the code is object oriented in nature, and could allow for any of those parameters to be easily changed.
 
