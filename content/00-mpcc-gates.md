@@ -9,7 +9,7 @@ summary: Flying a drone through gates as fast as possible when you don't know ex
 ---
 We wanted to fly a quadrotor through a course of gates as fast as possible without breaking the drone's dynamics or control limits. The twist is that we don't know exactly where the gates are. Before the flight we only get a region each gate sits in, plus a bigger region around it that reveals the real gate position once the drone flies into it (a rough stand-in for a perception stack). So the drone has to fly near its limits and replan quickly mid-flight. This was a team project with Shahnaz Mohideen and Paul Rizzo for MEAM 5170 at Penn, and all flights were in simulation.
 
-@placeholder-video images/mpcc/sim-flight.jpg | Simulated flight through the gate course. A video of the flight is coming soon.
+@video images/mpcc/flight.mp4 | Simulated flight through the gate course.
 
 ## The trajectory optimizer (my part)
 

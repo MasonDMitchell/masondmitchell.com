@@ -10,7 +10,7 @@ Content format (content/NN-name.md):
   body: paragraphs separated by blank lines, "## Heading", "- list item",
   [link text](url), **bold**, raw HTML blocks (lines starting with "<"), and:
     @img <path or Wix id> | caption
-    @video <path.mp4 or Wix video id> [resolution]
+    @video <path.mp4 or Wix video id> [resolution] [| caption]
     @placeholder-video <poster image> | caption
 """
 import html
@@ -158,13 +158,15 @@ def render_body(body, prefix):
                 f'<span class="badge">Video coming soon</span></div>'
                 f"<figcaption>{inline(cap.strip(), prefix)}</figcaption></figure>")
         elif block.startswith("@video"):
-            parts = block.split()
+            spec, _, cap = block.partition("|")
+            parts = spec.split()
             vid = parts[1]
+            capt = f"<figcaption>{inline(cap.strip(), prefix)}</figcaption>" if cap.strip() else ""
             if PREVIEW and is_wix(vid):
                 out.append(f"<figure>{placeholder('Video from your current site (downloads with fetch-images.sh)')}</figure>")
             else:
                 src = prefix + (vid if not is_wix(vid) else f"videos/{vid}.mp4")
-                out.append(f'<figure><video controls preload="metadata" playsinline src="{src}"></video></figure>')
+                out.append(f'<figure><video controls preload="metadata" playsinline src="{src}"></video>{capt}</figure>')
         elif block.startswith("##"):
             out.append(f"<h2>{inline(block.lstrip('#').strip(), prefix)}</h2>")
         elif block.startswith("<"):
