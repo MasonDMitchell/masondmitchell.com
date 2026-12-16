@@ -4,12 +4,13 @@ title: MPCC for Time-Optimal Trajectories Given Untrustworthy Gate Locations
 date: 2026-12-02
 category: Coursework
 tags: Drones, Trajectory Optimization, Simulation
-cover: images/mpcc/two-gate-thumb.png
+cover: images/mpcc/header-cover.jpg
+hero: images/mpcc/header.mp4 | Before the flight, one plan through 30 guesses of where the gates are. During the flight, each gate shows up at its observation point and the path gets replanned through it.
 summary: Flying a drone through gates as fast as possible when you don't know exactly where the gates are. I wrote the trajectory optimizer and the online replanning. Class project, all in simulation.
 ---
 We wanted to fly a quadrotor through a course of gates as fast as possible without breaking the drone's dynamics or control limits. The twist is that we don't know exactly where the gates are. Before the flight we only get a region each gate sits in, plus a bigger region around it that reveals the real gate position once the drone flies into it (a rough stand-in for a perception stack). So the drone has to fly near its limits and replan quickly mid-flight. This was a team project with Shahnaz Mohideen and Paul Rizzo for MEAM 5170 at Penn, and all flights were in simulation.
 
-@video images/mpcc/flight.mp4 | Simulated flight through the gate course.
+@loop images/mpcc/explainer.mp4 | The whole approach, step by step, on the six-gate course.
 
 ## The trajectory optimizer (my part)
 
@@ -18,6 +19,8 @@ I wrote the trajectory optimizer in Python, using Drake's IPOPT interface. Each 
 @img images/mpcc/two-gate-example.png | A two-gate example. Each gate could be anywhere in its red uncertainty region, so the optimizer plans to a set of sampled gates (orange) and joins them at shared observation points (purple) before each gate.
 
 @img images/mpcc/shared-observation-points.jpg | The idea: one optimization over all the sampled courses, minimizing total time and snap.
+
+@loop images/mpcc/plan-forming.mp4 | The same thing on the six-gate course with 30 samples. All 30 trajectories pinch through one shared observation point before each gate.
 
 The optimizer minimizes total segment time plus a weighted snap cost, summed over all samples. Its decision variables are the polynomial coefficients, the segment durations and the shared observation states. The constraints are:
 
@@ -32,11 +35,15 @@ The optimizer minimizes total segment time plus a weighted snap cost, summed ove
 
 My optimizer also runs online: once the drone reaches an observation region and the true gate location is revealed, it replans the trajectory to the gate's true position.
 
+@loop images/mpcc/replan-flight.mp4 | One simulated run with randomly placed gates. Each gate appears when the drone reaches its observation point, and the green leg is the replan through it. Each replan took about 1.3 ms.
+
 @img images/mpcc/pipeline.png | How it fits together. The trajectory and observation points are solved offline. In flight, MPCC tracks the plan, and at each observation point the replanner plans from the current state through the observed gate to the next observation point.
 
 ## Tracking with MPCC
 
 My teammates built the tracking controller using Model Predictive Contouring Control (MPCC), which maximizes progress along a path within a time horizon while tracking the path's shape. We added a Gaussian cost around the gate positions so the drone follows the path closely enough to pass through each gate.
+
+@video images/mpcc/flight.mp4 | Simulated flight through the gate course.
 
 @img images/mpcc/full-course.png | Min-snap trajectories through the full six-gate course.
 
