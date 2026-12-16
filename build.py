@@ -137,6 +137,9 @@ def inline(text, prefix):
 
 def render_body(body, prefix):
     out = []
+    # each @directive line is its own block, even without a blank line around it
+    body = re.sub(r"\n(?=@(img|video|placeholder-video)\b)", "\n\n", body)
+    body = re.sub(r"^(@(?:img|video|placeholder-video)\b[^\n]*)\n(?=\S)", r"\1\n\n", body, flags=re.M)
     for block in re.split(r"\n\s*\n", body):
         block = block.strip()
         if not block:
