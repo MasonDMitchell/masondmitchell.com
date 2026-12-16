@@ -4,7 +4,7 @@ title: Real-Time Object Detection and Sorting using Inverse Kinematic Control of
 date: 2021-10-10
 category: Coursework
 tags: Robots
-cover: 2281de_770ebbc7fcd94ac198cd393efc8f9114~mv2.webp
+cover: 2281de_1d0aa29558b3470ca0635dd3149fb957~mv2.png
 ---
 This final project was the culmination of the WPI RBE3001 course and exhibited applications of position/velocity forward and inverse kinematics, robot dynamics and control, trajectory generation, camera calibration, and vision-based tracking. The focus was on camera calibration, which included both extrinsic and intrinsic calculations, as well as object detection and localization. The robotic arm was able to correctly identify the quantity and color of various balls placed on the field, accurately pick them up, and sort them according to color. There was also dynamic tracking implementation, where the arm could instantaneously move to a ball’s position as the ball is moved around the workspace.
 
