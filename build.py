@@ -10,8 +10,7 @@ Content format (content/NN-name.md):
   body: paragraphs separated by blank lines, "## Heading", "- list item",
   [link text](url), **bold**, raw HTML blocks (lines starting with "<"), and:
     @img <path or Wix id> | caption
-    @video <path.mp4 or Wix video id> [resolution] [controls] [| caption]
-        (without 'controls' the video plays muted on a loop, like a GIF)
+    @video <path.mp4 or Wix video id> [resolution] [| caption]
     @placeholder-video <poster image> | caption
 """
 import html
@@ -166,10 +165,7 @@ def render_body(body, prefix):
                 out.append(f"<figure>{placeholder('Video from your current site (downloads with fetch-images.sh)')}</figure>")
             else:
                 src = prefix + (vid if not is_wix(vid) else f"videos/{vid}.mp4")
-                if "controls" in parts[2:]:
-                    attrs = 'controls preload="metadata" playsinline'
-                else:  # silent clips play like a GIF; click to pause
-                    attrs = 'autoplay muted loop playsinline preload="auto" onclick="this.paused?this.play():this.pause()" title="Click to pause or play"'
+                attrs = 'controls preload="metadata" playsinline'
                 out.append(f'<figure><video {attrs} src="{src}"></video>{capt}</figure>')
         elif block.startswith("##"):
             out.append(f"<h2>{inline(block.lstrip('#').strip(), prefix)}</h2>")
@@ -327,7 +323,12 @@ def main():
         pn += (f'<a href="{href("post/" + newer["slug"] + "/", pre)}">&larr; {html.escape(newer["title"])}</a>' if newer else "<span></span>")
         pn += (f'<a class="older" href="{href("post/" + older["slug"] + "/", pre)}">{html.escape(older["title"])} &rarr;</a>' if older else "<span></span>")
         pn += "</nav>"
-        body = f"""<article class="post">
+        hero = ""
+        if p.get("hero"):
+            hsrc, _, hcap = p["hero"].partition("|")
+            hero = (f'<figure class="hero">{image(hsrc.strip(), pre, alt=hcap.strip())}'
+                    + (f'<figcaption>{inline(hcap.strip(), pre)}</figcaption>' if hcap.strip() else "") + "</figure>")
+        body = f"""{hero}<article class="post">
 <h1>{html.escape(p['title'])}</h1>
 <p class="meta">{nice_date(p['date'])} &middot; {html.escape(p['category'])}</p>{'<p class="pills">' + tags + '</p>' if tags else ''}
 {render_body(p['body'], pre)}
