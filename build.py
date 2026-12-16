@@ -32,10 +32,10 @@ LINKEDIN = "https://www.linkedin.com/in/mason-davis-mitchell/"
 GITHUB = "https://github.com/MasonDMitchell"
 # Short facts shown at the top of the home page
 FACTS = [
-    "MSE in Robotics, University of Pennsylvania, expected May 2027",
+    "MSE in Robotics, GRASP Lab, University of Pennsylvania, expected May 2027",
     "Motion Planning &amp; Controls Engineer, Pickle Robot Company, 2025&ndash;2026",
     "Graduate researcher, Sung Robotics Lab at Penn, 2023&ndash;2025",
-    "BS in Robotics Engineering, Worcester Polytechnic Institute, 2023",
+    "BS in Robotics Engineering with Distinction, Worcester Polytechnic Institute, 2023",
 ]
 # Work history: (role, place, dates, [lines]). Lines can use [text](link).
 EXPERIENCE = [
@@ -49,10 +49,14 @@ EXPERIENCE = [
     ("Graduate Research Assistant", "Sung Robotics Lab, GRASP, University of Pennsylvania", "Jul 2023 – Jan 2025", [
         "Led simulation research for [TRUSSES](post/trusses-lunar-robot-teams/), a NASA LuSTR project, modeling lunar terrain mechanics and multi-robot locomotion.",
         "Built multi-robot coordination software used in real-world experiments.",
-        "Worked on a morphing quadrotor with a hyperextendable wing, and extended an RTOS brushless motor control SDK for legged robots.",
+        "Built a deployable, ultra-light hyperextendable wing that lets a quadrotor adapt to different efficiency needs.",
     ]),
     ("Undergraduate Researcher", "Soft Robotics Lab, Worcester Polytechnic Institute", "Aug 2019 – May 2023", [
-        "Magnetic sensing and state estimation for soft continuum robots, which became my [thesis](post/real-time-magnetic-sensing-for-soft-3-dof-continuum-robots/) and a [CASE 2021 paper](post/fast-probabilistic-3-d-curvature-proprioception-with-a-magnetic-soft-sensor/).",
+        "Developed a physics-based machine learning method that predicts a soft robot's position and force from magnetic fields, so mobile soft robots can work outside controlled setups.",
+        "This became my [thesis](post/real-time-magnetic-sensing-for-soft-3-dof-continuum-robots/) and a [CASE 2021 paper](post/fast-probabilistic-3-d-curvature-proprioception-with-a-magnetic-soft-sensor/).",
+    ]),
+    ("NSF REU Fellow", "Sung Robotics Lab, University of Pennsylvania", "Jun 2022 – Aug 2022", [
+        "Designed a [variable-stiffness coiled-spring actuator](post/design-and-control-of-a-tunable-stiffness-coiled-spring-actuator/) and a model for large nonlinear ring compressions (ICRA 2023).",
     ]),
 ]
 # Papers: (authors, title, venue, link or ""). My name is bolded automatically.
@@ -64,7 +68,7 @@ PAPERS = [
      "TRUSSES: A Multi-Robot Collaborative Experimental Platform",
      "International Symposium on Experimental Robotics (ISER), 2025", ""),
     ("M. D. Mitchell", "Real-Time Magnetic Sensing for Soft 3-DoF Continuum Robots",
-     "Thesis, Worcester Polytechnic Institute, 2023", "https://digital.wpi.edu/downloads/794081609"),
+     "Undergraduate Thesis, Worcester Polytechnic Institute, 2023", "https://digital.wpi.edu/downloads/794081609"),
     ("S. Misra, M. Mitchell, R. Chen, C. Sung", "Design and Control of a Tunable-Stiffness Coiled-Spring Actuator",
      "IEEE International Conference on Robotics and Automation (ICRA), 2023",
      "https://repository.upenn.edu/server/api/core/bitstreams/afd6c54b-baef-40be-b903-1339db5950a6/content"),
