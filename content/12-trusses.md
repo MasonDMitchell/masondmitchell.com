@@ -24,11 +24,9 @@ I was on the project in the Sung Robotics Lab from July 2023 to January 2025.
 
 ## Videos
 
-The team kept testing after I left, including field tests at White Sands and at the NASA Ames SSERVI testbed.
+<figure class="yt"><div class="yt-frame"><iframe width="740" height="416" style="width:100%;height:100%" src="https://www.youtube-nocookie.com/embed/cKeBdHTu_cM" title="Field testing at White Sands (December 2025)." loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption>Field testing at White Sands (December 2025).</figcaption></figure>
 
-<figure class="yt"><div class="yt-frame"><iframe src="https://www.youtube-nocookie.com/embed/cKeBdHTu_cM" title="Field testing at White Sands (December 2025)." loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption>Field testing at White Sands (December 2025).</figcaption></figure>
-
-<figure class="yt"><div class="yt-frame"><iframe src="https://www.youtube-nocookie.com/embed/uKDkTs6VJqY" title="Testing at the NASA Ames SSERVI testbed (January 2026)." loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption>Testing at the NASA Ames SSERVI testbed (January 2026).</figcaption></figure>
+<figure class="yt"><div class="yt-frame"><iframe width="740" height="416" style="width:100%;height:100%" src="https://www.youtube-nocookie.com/embed/uKDkTs6VJqY" title="Testing at the NASA Ames SSERVI testbed (January 2026)." loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption>Testing at the NASA Ames SSERVI testbed (January 2026).</figcaption></figure>
 
 ## Papers
 

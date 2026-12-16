@@ -79,6 +79,9 @@ PREVIEW = "--preview" in sys.argv
 OUT = os.path.join(ROOT, "preview" if PREVIEW else "docs")
 
 
+import hashlib
+CSS_VERSION = hashlib.md5(open(os.path.join(STATIC, "css", "style.css"), "rb").read()).hexdigest()[:8]
+
 # ---------- helpers ----------
 
 def parse(path):
@@ -204,7 +207,7 @@ def page(title, body, prefix, desc=TAGLINE, path=""):
 <meta property="og:title" content="{html.escape(full)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{prefix}css/style.css">
+<link rel="stylesheet" href="{prefix}css/style.css?v={CSS_VERSION}">
 {extra}
 </head>
 <body>
