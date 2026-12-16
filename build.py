@@ -326,7 +326,15 @@ def main():
         hero = ""
         if p.get("hero"):
             hsrc, _, hcap = p["hero"].partition("|")
-            hero = (f'<figure class="hero">{image(hsrc.strip(), pre, alt=hcap.strip())}'
+            hsrc = hsrc.strip()
+            if hsrc.endswith(".mp4"):
+                # silent looping header video, poster = same name ending in -poster.jpg
+                poster = pre + hsrc[:-4] + "-poster.jpg"
+                media = (f'<video autoplay muted loop playsinline preload="metadata" poster="{poster}" '
+                         f'src="{pre + hsrc}"></video>')
+            else:
+                media = image(hsrc, pre, alt=hcap.strip())
+            hero = (f'<figure class="hero">{media}'
                     + (f'<figcaption>{inline(hcap.strip(), pre)}</figcaption>' if hcap.strip() else "") + "</figure>")
         body = f"""{hero}<article class="post">
 <h1>{html.escape(p['title'])}</h1>
