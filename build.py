@@ -12,6 +12,8 @@ Content format (content/NN-name.md):
     @img <path or Wix id> | caption
     @video <path.mp4 or Wix video id> [resolution] [| caption]
     @placeholder-video <poster image> | caption
+    @loop <path.mp4> | caption   (silent autoplaying loop; a .webm beside it is tried first)
+  front matter may also set hero: <image, or .mp4 with .webm and .jpg poster beside it> | caption
 """
 import html
 import os
@@ -137,8 +139,8 @@ def inline(text, prefix):
 def render_body(body, prefix):
     out = []
     # each @directive line is its own block, even without a blank line around it
-    body = re.sub(r"\n(?=@(img|video|placeholder-video)\b)", "\n\n", body)
-    body = re.sub(r"^(@(?:img|video|placeholder-video)\b[^\n]*)\n(?=\S)", r"\1\n\n", body, flags=re.M)
+    body = re.sub(r"\n(?=@(img|video|placeholder-video|loop)\b)", "\n\n", body)
+    body = re.sub(r"^(@(?:img|video|placeholder-video|loop)\b[^\n]*)\n(?=\S)", r"\1\n\n", body, flags=re.M)
     for block in re.split(r"\n\s*\n", body):
         block = block.strip()
         if not block:
@@ -156,6 +158,14 @@ def render_body(body, prefix):
                 f'<img src="{img_src(spec.strip(), prefix)}" alt="" loading="lazy">'
                 f'<span class="badge">Video coming soon</span></div>'
                 f"<figcaption>{inline(cap.strip(), prefix)}</figcaption></figure>")
+        elif block.startswith("@loop"):
+            # silent autoplaying loop (no controls); a .webm next to the .mp4 is used first
+            spec, _, cap = block[len("@loop"):].partition("|")
+            base = prefix + spec.strip()[:-4]
+            capt = f"<figcaption>{inline(cap.strip(), prefix)}</figcaption>" if cap.strip() else ""
+            out.append(f'<figure class="loop"><video autoplay muted loop playsinline preload="metadata" '
+                       f'aria-label="{html.escape(cap.strip())}"><source src="{base}.webm" type="video/webm">'
+                       f'<source src="{base}.mp4" type="video/mp4"></video>{capt}</figure>')
         elif block.startswith("@video"):
             spec, _, cap = block.partition("|")
             parts = spec.split()
@@ -326,7 +336,16 @@ def main():
         hero = ""
         if p.get("hero"):
             hsrc, _, hcap = p["hero"].partition("|")
-            hero = (f'<figure class="hero">{image(hsrc.strip(), pre, alt=hcap.strip())}'
+            hsrc = hsrc.strip()
+            if hsrc.endswith(".mp4"):
+                # looping header animation: webm first, mp4 fallback, poster jpg while loading
+                base = pre + hsrc[:-4]
+                media = (f'<video autoplay muted loop playsinline preload="auto" poster="{base}.jpg" '
+                         f'aria-label="{html.escape(hcap.strip())}">'
+                         f'<source src="{base}.webm" type="video/webm"><source src="{base}.mp4" type="video/mp4"></video>')
+            else:
+                media = image(hsrc, pre, alt=hcap.strip())
+            hero = (f'<figure class="hero">{media}'
                     + (f'<figcaption>{inline(hcap.strip(), pre)}</figcaption>' if hcap.strip() else "") + "</figure>")
         body = f"""{hero}<article class="post">
 <h1>{html.escape(p['title'])}</h1>
