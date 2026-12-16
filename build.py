@@ -30,11 +30,47 @@ TAGLINE = "Mason Mitchell, robotics engineer working on motion planning and traj
 EMAIL = "mason.mitchellzone@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/mason-davis-mitchell/"
 GITHUB = "https://github.com/MasonDMitchell"
-# Papers listed on the home and About pages: (title, link)
+# Short facts shown at the top of the home page
+FACTS = [
+    "MSE in Robotics, University of Pennsylvania, expected May 2027",
+    "Motion Planning &amp; Controls Engineer, Pickle Robot Company, 2025&ndash;2026",
+    "Graduate researcher, Sung Robotics Lab at Penn, 2023&ndash;2025",
+    "BS in Robotics Engineering, Worcester Polytechnic Institute, 2023",
+]
+# Work history: (role, place, dates, [lines]). Lines can use [text](link).
+EXPERIENCE = [
+    ("Motion Planning & Controls Engineer III", "Pickle Robot Company, Charlestown, MA", "Feb 2025 – Jul 2026", [
+        "Pickle builds robots that unload trucks.",
+        "Led behavior analysis across behavior, perception, planning and navigation, and shipped planning and navigation features that improved overall system performance.",
+        "Designed and built a new navigation stack from the ground up.",
+        "Led the software and production rollout of a new gripper.",
+        "Extended the planning and trajectory optimization with dynamics-aware pathing.",
+    ]),
+    ("Graduate Research Assistant", "Sung Robotics Lab, GRASP, University of Pennsylvania", "Jul 2023 – Jan 2025", [
+        "Led simulation research for [TRUSSES](post/trusses-lunar-robot-teams/), a NASA LuSTR project, modeling lunar terrain mechanics and multi-robot locomotion.",
+        "Built multi-robot coordination software used in real-world experiments.",
+        "Worked on a morphing quadrotor with a hyperextendable wing, and extended an RTOS brushless motor control SDK for legged robots.",
+    ]),
+    ("Undergraduate Researcher", "Soft Robotics Lab, Worcester Polytechnic Institute", "Aug 2019 – May 2023", [
+        "Magnetic sensing and state estimation for soft continuum robots, which became my [thesis](post/real-time-magnetic-sensing-for-soft-3-dof-continuum-robots/) and a [CASE 2021 paper](post/fast-probabilistic-3-d-curvature-proprioception-with-a-magnetic-soft-sensor/).",
+    ]),
+]
+# Papers: (authors, title, venue, link or ""). My name is bolded automatically.
 PAPERS = [
-    ("Real-Time Magnetic Sensing for Soft 3-DoF Continuum Robots", "https://digital.wpi.edu/downloads/794081609"),
-    ("Design and Control of a Tunable-Stiffness Coiled-Spring Actuator", "https://repository.upenn.edu/server/api/core/bitstreams/afd6c54b-baef-40be-b903-1339db5950a6/content"),
-    ("Fast Probabilistic 3-D Curvature Proprioception with a Magnetic Soft Sensor", "https://par.nsf.gov/servlets/purl/10309158"),
+    ("R. Holladay, S. Misra, M. Mitchell, A. R. Panyam, E. P. Santos, J. D. Caporale, S. Liu, Y. Zhang, J. Ruck, D. Jerolmack, F. Qian, M. Yim, C. Sung",
+     "Characterizing Robot-Ground Interactions for Autonomous Lunar Construction",
+     "International Symposium on Experimental Robotics (ISER), 2025", ""),
+    ("A. R. Panyam, E. P. Santos, A. Puentes, M. Yang, M. Mitchell, J. D. Caporale, S. Misra, R. Holladay, C. Sung, M. Yim",
+     "TRUSSES: A Multi-Robot Collaborative Experimental Platform",
+     "International Symposium on Experimental Robotics (ISER), 2025", ""),
+    ("M. D. Mitchell", "Real-Time Magnetic Sensing for Soft 3-DoF Continuum Robots",
+     "Thesis, Worcester Polytechnic Institute, 2023", "https://digital.wpi.edu/downloads/794081609"),
+    ("S. Misra, M. Mitchell, R. Chen, C. Sung", "Design and Control of a Tunable-Stiffness Coiled-Spring Actuator",
+     "IEEE International Conference on Robotics and Automation (ICRA), 2023",
+     "https://repository.upenn.edu/server/api/core/bitstreams/afd6c54b-baef-40be-b903-1339db5950a6/content"),
+    ("M. D. Mitchell, F. E. Hurley, C. D. Onal", "Fast Probabilistic 3-D Curvature Proprioception with a Magnetic Soft Sensor",
+     "IEEE International Conference on Automation Science and Engineering (CASE), 2021",
+     "https://par.nsf.gov/servlets/purl/10309158"),
 ]
 RESUME = "files/resume.pdf"  # drop a PDF here and a Resume link appears
 CATEGORIES = ["Research", "Coursework", "Independent Projects"]
@@ -215,8 +251,23 @@ def project_list(posts, prefix, group="year"):
 
 
 def papers(prefix):
-    items = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{html.escape(t)}</a></li>' for t, u in PAPERS)
-    return f'<ul class="papers">{items}</ul>'
+    items = []
+    for authors, title, venue, url in PAPERS:
+        a = html.escape(authors)
+        a = re.sub(r"M\. (D\. )?Mitchell", lambda m: f"<strong>{m.group(0)}</strong>", a)
+        t = html.escape(title)
+        t = f'<a href="{url}" target="_blank" rel="noopener">{t}</a>' if url else t
+        items.append(f"<li>{a}. {t}. <em>{html.escape(venue)}</em>.</li>")
+    return f'<ul class="papers">{"".join(items)}</ul>'
+
+
+def experience(prefix):
+    out = []
+    for role, place, dates, lines in EXPERIENCE:
+        lis = "".join(f"<li>{inline(l, prefix)}</li>" for l in lines)
+        out.append(f'<div class="job"><p class="job-head"><strong>{html.escape(role)}</strong>, {html.escape(place)}'
+                   f'<span class="dates">{html.escape(dates)}</span></p><ul>{lis}</ul></div>')
+    return "\n".join(out)
 
 
 def write(rel, text):
@@ -269,7 +320,6 @@ def main():
     # all projects, by category
     ordered = [p for c in CATEGORIES for p in posts if p["category"] == c]
     body = f"""<h1>Projects</h1>
-<p>Everything I've put up so far, newest first in each section.</p>
 {project_list(ordered, "../", group="category")}"""
     write("projects/index.html", page("Projects", body, "../", path="projects/"))
 
@@ -278,32 +328,29 @@ def main():
     about = re.sub(r"<!--.*?-->", "", about, flags=re.S).strip()
     photo = image(meta["photo"], "../", alt="Mason Mitchell", cls="portrait") if meta.get("photo") else ""
     body = f"""<h1>About</h1>
-<div class="intro">{photo}<div>{render_body(about, '../')}</div></div>
-<h2>Education</h2>
-<ul class="plain">
-<li><strong>University of Pennsylvania</strong>, MSE in Robotics</li>
-<li><strong>Worcester Polytechnic Institute</strong>, BS in Robotics Engineering, 2023</li>
-</ul>
+<div class="intro">{photo}<div>{render_body(about, '../') if about else ''}<ul class="facts">{"".join(f"<li>{x}</li>" for x in FACTS)}</ul></div></div>
+<h2>Experience</h2>
+{experience('../')}
 <h2>Papers</h2>
 {papers('../')}
-<h2>Get in touch</h2>
-<p>Email me at <a href="mailto:{EMAIL}">{EMAIL}</a>, or find me on <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a> and <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a>.</p>"""
+<h2>Contact</h2>
+<p><a href="mailto:{EMAIL}">{EMAIL}</a> &middot; <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a></p>"""
     write("about/index.html", page("About", body, "../", path="about/"))
 
     # home: everything on one page
-    hello = render_body(about.split("\n\n")[0], "")
     photo = image(meta["photo"], "", alt="Mason Mitchell", cls="portrait") if meta.get("photo") else ""
     body = f"""<section class="intro">{photo}<div>
-<h1>Hi, I'm Mason.</h1>
-{hello}
-<p><a href="{href('about/', '')}">More about me</a></p>
+<p class="who">Robotics engineer, motion planning and trajectory optimization</p>
+<ul class="facts">{"".join(f"<li>{x}</li>" for x in FACTS)}</ul>
 </div></section>
+<h2 id="experience">Experience</h2>
+{experience('')}
 <h2 id="projects">Projects</h2>
 {project_list(posts, "")}
 <h2 id="papers">Papers</h2>
 {papers('')}
-<h2 id="contact">Get in touch</h2>
-<p>The best way to reach me is email: <a href="mailto:{EMAIL}">{EMAIL}</a>. I'm also on <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a> and <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a>.</p>"""
+<h2 id="contact">Contact</h2>
+<p><a href="mailto:{EMAIL}">{EMAIL}</a> &middot; <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a></p>"""
     write("index.html", page(NAME, body, "", path=""))
 
     pre404 = "" if PREVIEW else "/"
