@@ -4,7 +4,7 @@ title: MPCC for Time-Optimal Trajectories Given Untrustworthy Gate Locations
 date: 2026-12-02
 category: Coursework
 tags: Drones, Trajectory Optimization, Simulation
-cover: images/mpcc/header-cover.jpg
+cover: images/mpcc/cover.webp
 hero: images/mpcc/header.mp4 | Before the flight, one plan through 30 guesses of where the gates are. During the flight, each gate shows up at its observation point and the path gets replanned through it.
 summary: Flying a drone through gates as fast as possible when you don't know exactly where the gates are. I wrote the trajectory optimizer and the online replanning. Class project, all in simulation.
 ---
