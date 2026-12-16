@@ -4,7 +4,7 @@ title: Motion Planning and Controls at Pickle Robot
 date: 2026-07-01
 category: Industry
 tags: motion planning, controls, manipulation, autonomous navigation
-cover: images/pickle/cover.jpg
+cover: images/pickle/cover.webp
 hero: images/pickle/header.mp4 | Pickle robot unloading a trailer. Video from Pickle Robot.
 summary: Motion planning and controls for robots that unload trucks, on both the arm and the mobile base. Pickle Robot Company, 2025 to 2026.
 ---
