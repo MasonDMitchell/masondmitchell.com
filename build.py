@@ -10,7 +10,8 @@ Content format (content/NN-name.md):
   body: paragraphs separated by blank lines, "## Heading", "- list item",
   [link text](url), **bold**, raw HTML blocks (lines starting with "<"), and:
     @img <path or Wix id> | caption
-    @video <path.mp4 or Wix video id> [resolution] [| caption]
+    @video <path.mp4 or Wix video id> [resolution] [controls] [| caption]
+        (without 'controls' the video plays muted on a loop, like a GIF)
     @placeholder-video <poster image> | caption
 """
 import html
@@ -162,7 +163,11 @@ def render_body(body, prefix):
                 out.append(f"<figure>{placeholder('Video from your current site (downloads with fetch-images.sh)')}</figure>")
             else:
                 src = prefix + (vid if not is_wix(vid) else f"videos/{vid}.mp4")
-                out.append(f'<figure><video controls preload="metadata" playsinline src="{src}"></video>{capt}</figure>')
+                if "controls" in parts[2:]:
+                    attrs = 'controls preload="metadata" playsinline'
+                else:  # silent clips play like a GIF; click to pause
+                    attrs = 'autoplay muted loop playsinline preload="auto" onclick="this.paused?this.play():this.pause()" title="Click to pause or play"'
+                out.append(f'<figure><video {attrs} src="{src}"></video>{capt}</figure>')
         elif block.startswith("##"):
             out.append(f"<h2>{inline(block.lstrip('#').strip(), prefix)}</h2>")
         elif block.startswith("<"):
