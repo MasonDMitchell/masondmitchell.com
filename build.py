@@ -70,7 +70,7 @@ PAPERS = [
      "https://par.nsf.gov/servlets/purl/10309158"),
 ]
 RESUME = "files/resume.pdf"  # drop a PDF here and a Resume link appears
-CATEGORIES = ["Research", "Coursework", "Independent Projects"]
+CATEGORIES = ["Industry", "Research", "Coursework", "Independent Projects"]
 
 
 # --preview builds a copy for viewing without the Wix images downloaded yet,
