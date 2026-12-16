@@ -30,13 +30,6 @@ TAGLINE = "Mason Mitchell, robotics engineer working on motion planning and traj
 EMAIL = "mason.mitchellzone@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/mason-davis-mitchell/"
 GITHUB = "https://github.com/MasonDMitchell"
-# Short facts shown at the top of the home page
-FACTS = [
-    "MSE in Robotics, GRASP Lab, University of Pennsylvania, expected May 2027",
-    "Motion Planning &amp; Controls Engineer, Pickle Robot Company, 2025&ndash;2026",
-    "Graduate researcher, Sung Robotics Lab at Penn, 2023&ndash;2025",
-    "BS in Robotics Engineering with Distinction, Worcester Polytechnic Institute, 2023",
-]
 # Work history: (role, place, dates, [lines]). Lines can use [text](link).
 EXPERIENCE = [
     ("Motion Planning & Controls Engineer III", "Pickle Robot Company, Charlestown, MA", "Feb 2025 – Jul 2026", [
@@ -196,8 +189,8 @@ def page(title, body, prefix, desc=TAGLINE, path=""):
     if os.path.exists(os.path.join(STATIC, RESUME)):
         links.append(("Resume", prefix + RESUME))
     links += [("GitHub", GITHUB), ("LinkedIn", LINKEDIN), ("Email", "mailto:" + EMAIL)]
-    nav = " ".join(
-        f'<a href="{u}"{" target=\"_blank\" rel=\"noopener\"" if u.startswith("http") else ""}>{n}</a>'
+    nav = "".join(
+        f'<a class="pill" href="{u}"{" target=\"_blank\" rel=\"noopener\"" if u.startswith("http") else ""}>{n}</a>'
         for n, u in links)
     full = title if title == NAME else f"{title} | {NAME}"
     extra = '<meta name="claude:search" content="Mason Mitchell portfolio site preview">' if PREVIEW else ""
@@ -238,22 +231,31 @@ def year(p):
 
 def project_list(posts, prefix, group="year"):
     out, last = [], None
-    keyf = year if group == "year" else (lambda p: p["category"])
+    keyf = (lambda p: "") if group is None else year if group == "year" else (lambda p: p["category"])
     for p in posts:
         k = keyf(p)
         if k != last:
             if last is not None:
-                out.append("</ul>")
-            out.append(f'<h3 class="group">{html.escape(k)}</h3><ul class="projects">')
+                out.append("</div>")
+            out.append((f'<h3 class="group">{html.escape(k)}</h3>' if k else "") + '<div class="cards">')
             last = k
         link = href("post/" + p["slug"] + "/", prefix)
         cover = p.get("cover") or ""
-        thumb = f'<a class="thumb" href="{link}" tabindex="-1" aria-hidden="true">{image(cover, prefix)}</a>' if cover else ""
-        meta = nice_date(p["date"]) if group != "year" else p["category"]
-        out.append(f'<li>{thumb}<div><a class="title" href="{link}">{html.escape(p["title"])}</a>'
-                   f'<p>{inline(p.get("summary", ""), prefix)}</p><p class="meta">{html.escape(meta)}</p></div></li>')
-    out.append("</ul>")
+        thumb = f'<div class="thumb">{image(cover, prefix)}</div>' if cover else '<div class="thumb empty"></div>'
+        meta = {None: f'{year(p)} · {p["category"]}', "year": p["category"]}.get(group, nice_date(p["date"]))
+        out.append(f'<a class="card" href="{link}">{thumb}<div class="card-body">'
+                   f'<h4>{html.escape(p["title"])}</h4>'
+                   f'<p>{html.escape(re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", p.get("summary", "")))}</p>'
+                   f'<span class="pill">{html.escape(meta)}</span></div></a>')
+    out.append("</div>")
     return "\n".join(out)
+
+
+def contact():
+    return (f'<p class="pills"><a class="pill btn" href="mailto:{EMAIL}">Email</a>'
+            f'<a class="pill btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>'
+            f'<a class="pill btn" href="{GITHUB}" target="_blank" rel="noopener">GitHub</a></p>'
+            f'<p class="muted">{EMAIL}</p>')
 
 
 def papers(prefix):
@@ -307,7 +309,7 @@ def main():
     # project pages, kept at /post/<slug>/ so links to the old Wix site still work
     for i, p in enumerate(posts):
         pre = "../../"
-        tags = ", ".join(html.escape(t.strip()) for t in p.get("tags", "").split(",") if t.strip())
+        tags = "".join(f'<span class="pill">{html.escape(t.strip())}</span>' for t in p.get("tags", "").split(",") if t.strip())
         newer = posts[i - 1] if i > 0 else None
         older = posts[i + 1] if i + 1 < len(posts) else None
         pn = '<nav class="pager">'
@@ -316,7 +318,7 @@ def main():
         pn += "</nav>"
         body = f"""<article class="post">
 <h1>{html.escape(p['title'])}</h1>
-<p class="meta">{nice_date(p['date'])} &middot; {html.escape(p['category'])}{' &middot; ' + tags if tags else ''}</p>
+<p class="meta">{nice_date(p['date'])} &middot; {html.escape(p['category'])}</p>{'<p class="pills">' + tags + '</p>' if tags else ''}
 {render_body(p['body'], pre)}
 {pn}
 </article>"""
@@ -334,29 +336,27 @@ def main():
     about = re.sub(r"<!--.*?-->", "", about, flags=re.S).strip()
     photo = image(meta["photo"], "../", alt="Mason Mitchell", cls="portrait") if meta.get("photo") else ""
     body = f"""<h1>About</h1>
-<div class="intro">{photo}<div>{render_body(about, '../') if about else ''}<ul class="facts">{"".join(f"<li>{x}</li>" for x in FACTS)}</ul></div></div>
+<div class="intro">{photo}<div>{render_body(about, '../') if about else ''}<h2 class="first">Education</h2><ul class="facts">
+<li><strong>University of Pennsylvania</strong>, MSE in Robotics, GRASP Lab, expected May 2027</li>
+<li><strong>Worcester Polytechnic Institute</strong>, BS in Robotics Engineering with Distinction, 2023</li>
+</ul></div></div>
 <h2>Experience</h2>
 {experience('../')}
 <h2>Papers</h2>
 {papers('../')}
 <h2>Contact</h2>
-<p><a href="mailto:{EMAIL}">{EMAIL}</a> &middot; <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a></p>"""
+{contact()}"""
     write("about/index.html", page("About", body, "../", path="about/"))
 
     # home: everything on one page
-    photo = image(meta["photo"], "", alt="Mason Mitchell", cls="portrait") if meta.get("photo") else ""
-    body = f"""<section class="intro">{photo}<div>
-<p class="who">Robotics engineer, motion planning and trajectory optimization</p>
-<ul class="facts">{"".join(f"<li>{x}</li>" for x in FACTS)}</ul>
-</div></section>
+    body = f"""<h2 id="projects" class="first">Projects</h2>
+{project_list(posts, "", group=None)}
 <h2 id="experience">Experience</h2>
 {experience('')}
-<h2 id="projects">Projects</h2>
-{project_list(posts, "")}
 <h2 id="papers">Papers</h2>
 {papers('')}
 <h2 id="contact">Contact</h2>
-<p><a href="mailto:{EMAIL}">{EMAIL}</a> &middot; <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a></p>"""
+{contact()}"""
     write("index.html", page(NAME, body, "", path=""))
 
     pre404 = "" if PREVIEW else "/"

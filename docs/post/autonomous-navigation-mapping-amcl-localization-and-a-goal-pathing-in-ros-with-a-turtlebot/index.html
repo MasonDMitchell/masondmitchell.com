@@ -15,12 +15,12 @@
 <div class="page">
 <header class="site">
 <a class="name" href="../../">Mason Mitchell</a>
-<nav><a href="../../projects/">Projects</a> <a href="../../about/">About</a> <a href="https://github.com/MasonDMitchell" target="_blank" rel="noopener">GitHub</a> <a href="https://www.linkedin.com/in/mason-davis-mitchell/" target="_blank" rel="noopener">LinkedIn</a> <a href="mailto:mason.mitchellzone@gmail.com">Email</a></nav>
+<nav><a class="pill" href="../../projects/">Projects</a><a class="pill" href="../../about/">About</a><a class="pill" href="https://github.com/MasonDMitchell" target="_blank" rel="noopener">GitHub</a><a class="pill" href="https://www.linkedin.com/in/mason-davis-mitchell/" target="_blank" rel="noopener">LinkedIn</a><a class="pill" href="mailto:mason.mitchellzone@gmail.com">Email</a></nav>
 </header>
 <main>
 <article class="post">
 <h1>Autonomous Navigation, Mapping, AMCL Localization, and A* Goal Pathing in ROS with a TurtleBot</h1>
-<p class="meta">December 2021 &middot; Coursework &middot; Robots, ROS</p>
+<p class="meta">December 2021 &middot; Coursework</p><p class="pills"><span class="pill">Robots</span><span class="pill">ROS</span></p>
 <p>By the end of this project, the robot was able to complete all six of the defined objectives: localize the robot in the world, drive around the map while avoiding obstacles, find interesting areas to expand the map, find optimal path to the interesting point, identify when the map is complete, navigate back to a point in the map.</p>
 <figure><img src="../../images/wix/2281de_deb3865e9d5649c59463eab33462e9d1.png" alt="Figure 1: The TurtleBot on the field with AMCL running on a map it generated during the demo" loading="lazy"><figcaption>Figure 1: The TurtleBot on the field with AMCL running on a map it generated during the demo</figcaption></figure>
 <p>During the demo for the final lab, our turtle bot was able to successfully complete all three phases with minimal collisions. After being placed in an unknown map, the robot was able to use A* with the proper c-space and padding to navigate the frontiers of the unexplored cells. These cells were identified through Gmapping and determined based on our frontiers algorithm. We completed the generating the whole map with one collision during the demo. The robot was able to navigate successfully back to the starting position of the robot without any collisions. The robot was then placed in a random location in the map chosen by the professor and was able localize itself with the map using AMCL. The turtle bot was then given a location through RVIZ to travel to using A*. During the demo, the robot was able to make to it to the goal position within 55 seconds. Figure 1 shows the map generated during the demo and after reaching the final goal.</p>

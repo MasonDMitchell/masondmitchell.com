@@ -4,11 +4,14 @@ title: TRUSSES: Robot Teams for Lunar Terrain
 date: 2024-12-01
 category: Research
 tags: multi-robot, simulation, NASA LuSTR
+cover: images/trusses/linked-robots-thumb.jpg
 summary: Simulation and multi-robot software for a NASA-funded project where robots link up to get each other out of soft lunar soil. Sung Robotics Lab at Penn, 2023 to 2025.
 ---
 TRUSSES stands for "Temporarily, Robots Unite to Surmount Sandy Entrapments, then Separate." It's a NASA Lunar Surface Technology Research (LuSTR) project between Penn and USC (grant 80NSSC24K0127).
 
 The goal is for teams of robots to get past hazards on the Moon together. Each robot uses its contact with the ground to map which terrain is safe and which is risky. When the risk gets high, the robots attach to each other to form a truss, move together to safer ground, then separate and go back to their own missions.
+
+@img images/trusses/linked-robots.jpg | A legged robot and a wheeled rover joined by a link, moving together across sand. Figure from one of the TRUSSES papers.
 
 ## What I worked on
 
