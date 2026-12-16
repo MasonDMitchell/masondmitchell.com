@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPCC for Time-Optimal Trajectories Given Untrustworthy Gate Locations | Mason Mitchell</title>
+<meta name="description" content="The goal of this project was to fly a quadrotor through a course of gates as quickly as possible while respecting the drone&#x27;s dynamics and control limits. ">
+<meta property="og:title" content="MPCC for Time-Optimal Trajectories Given Untrustworthy Gate Locations | Mason Mitchell">
+<meta property="og:description" content="The goal of this project was to fly a quadrotor through a course of gates as quickly as possible while respecting the drone&#x27;s dynamics and control limits. ">
+<meta property="og:url" content="https://masondmitchell.com/post/mpcc-time-optimal-trajectories-untrustworthy-gates/">
+<link rel="canonical" href="https://masondmitchell.com/post/mpcc-time-optimal-trajectories-untrustworthy-gates/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/style.css">
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="../../">Mason Mitchell</a>
+<nav><a href="../../">Home</a><a href="../../projects/" aria-current="page">Projects</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+<article class="post">
+<a class="back" href="../../projects/">&larr; All projects</a>
+<p class="kicker">Coursework &middot; December 2026</p>
+<h1>MPCC for Time-Optimal Trajectories Given Untrustworthy Gate Locations</h1>
+<ul class="tags"><li>Drones</li><li>Trajectory Optimization</li><li>Simulation</li></ul>
+<div class="prose">
+<p>The goal of this project was to fly a quadrotor through a course of gates as quickly as possible while respecting the drone's dynamics and control limits. The catch is that the gate locations can't be trusted. Before flight we only know a region that each gate sits in, plus a larger region that reveals the gate's true position once the drone reaches it, a rough stand-in for a perception stack. That means flying near the dynamic limits while solving near-optimal trajectories online. This was a team project with Shahnaz Mohideen and Paul Rizzo for MEAM 5170 at Penn, and all flights were in simulation.</p>
+<figure class="video-soon"><div class="frame"><img src="../../images/mpcc/sim-flight.jpg" alt="" loading="lazy"><span class="badge">Video coming soon</span></div><figcaption>Simulated flight through the gate course. A video of the flight is coming soon.</figcaption></figure>
+<h2>My part: time-optimal trajectories with shared observation points</h2>
+<p>I wrote the trajectory optimizer, in Python using Drake's IPOPT interface. Each segment of the path is a 7th-order polynomial per axis, so the trajectory is smooth through snap. Instead of planning for one guessed gate position, the optimizer samples many possible gate locations and plans a trajectory for every sample at once. All samples share a single observation point before each gate, where position, velocity, acceleration and jerk must match across samples. The drone can fly one common path up to the observation point, see where the gate really is, and continue on the branch that fits.</p>
+<figure><img src="../../images/mpcc/shared-observation-points.jpg" alt="Sampled gate locations branching from shared observation points." loading="lazy"><figcaption>Sampled gate locations branching from shared observation points.</figcaption></figure>
+<p>The optimizer minimizes total segment time plus a weighted snap cost, summed over all samples. Its decision variables are the polynomial coefficients, the segment durations and the shared observation states. The constraints are:</p>
+<ul><li>start and end at rest</li><li>pass through start, observation point, sampled gate and on to the end, in order</li><li>continuous derivatives up to fourth order between segments</li><li>matching observation states (derivatives 0 to 4) across all samples</li><li>each observation point within a radius r of the nominal gate</li><li>limits on velocity, acceleration and jerk</li><li>positive thrust and a maximum tilt angle</li><li>a minimum duration for every segment</li></ul>
+<p>My optimizer also runs online: once the drone reaches an observation region and the true gate location is revealed, it replans the trajectory to the gate's true position.</p>
+<figure><img src="../../images/mpcc/online-replanning.jpg" alt="Replanning online once the true gate location is revealed." loading="lazy"><figcaption>Replanning online once the true gate location is revealed.</figcaption></figure>
+<h2>Tracking with MPCC</h2>
+<p>My teammates built the tracking controller using Model Predictive Contouring Control (MPCC), which maximizes progress along a path within a time horizon while tracking the path's shape. We added a Gaussian cost around the gate positions so the drone follows the path closely enough to pass through each gate.</p>
+<figure><img src="../../images/mpcc/poster-trajectory-and-pipeline.jpg" alt="How the course is flown: time-optimal trajectory with observation points, tracked by MPCC." loading="lazy"><figcaption>How the course is flown: time-optimal trajectory with observation points, tracked by MPCC.</figcaption></figure>
+<h2>Results</h2>
+<p>MPCC reached the gates in close to optimal time regardless of where the gates turned out to be.</p>
+<table>
+<thead><tr><th>Gate</th><th>Optimal time (s)</th><th>Actual time (s)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2.45</td><td>2.46</td></tr>
+<tr><td>2</td><td>7.39</td><td>7.75</td></tr>
+<tr><td>3</td><td>11.35</td><td>11.99</td></tr>
+<tr><td>4</td><td>16.55</td><td>17.65</td></tr>
+<tr><td>5</td><td>20.72</td><td>20.80</td></tr>
+<tr><td>6</td><td>24.25</td><td>24.31</td></tr>
+</tbody>
+</table>
+<p>We also tested how the size of the observation region affects flight time. As the region grows, the plan approaches the time-optimal spline that knows every gate in advance. Times below are relative to that spline.</p>
+<table>
+<thead><tr><th>Observation radius</th><th>Gate 1 (s)</th><th>Gate 3 (s)</th><th>Gate 5 (s)</th><th>Δt (s)</th></tr></thead>
+<tbody>
+<tr><td>Optimal spline</td><td>6.79</td><td>15.39</td><td>22.28</td><td>—</td></tr>
+<tr><td>2 m</td><td>+1.31</td><td>+3.62</td><td>+4.05</td><td>+2.99</td></tr>
+<tr><td>3 m</td><td>+0.45</td><td>+0.53</td><td>+0.57</td><td>+0.52</td></tr>
+<tr><td>4 m</td><td>+0.53</td><td>+0.57</td><td>+0.05</td><td>+0.08</td></tr>
+<tr><td>5 m</td><td>+0.13</td><td>−0.01</td><td>−0.11</td><td>−0.00</td></tr>
+</tbody>
+</table>
+<p>The observation states settle as the number of sampled gate courses grows. Differences are measured against 40 samples, over 6 gates.</p>
+<table>
+<thead><tr><th>Samples N</th><th>Δ position (m)</th><th>Δ velocity (m/s)</th><th>Δ acceleration (m/s²)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2.04</td><td>0.49</td><td>2.28</td></tr>
+<tr><td>5</td><td>0.45</td><td>0.77</td><td>1.29</td></tr>
+<tr><td>10</td><td>0.22</td><td>0.33</td><td>0.86</td></tr>
+<tr><td>20</td><td>0.21</td><td>0.28</td><td>1.05</td></tr>
+<tr><td>40</td><td>ref</td><td>ref</td><td>ref</td></tr>
+</tbody>
+</table>
+<h2>Future work</h2>
+<ul><li>How do the observation points and path time change with adversarial samples?</li><li>How does the size of the observation region affect MPCC's ability to reach the observed gate?</li><li>How does path time change as the gate uncertainty region grows?</li></ul>
+<p><a href="../../files/mpcc-poster.pdf">See the full poster (PDF)</a></p>
+<p>Reference: A. Romero, S. Sun, P. Foehn, and D. Scaramuzza, "Model Predictive Contouring Control for Time-Optimal Quadrotor Flight," IEEE Transactions on Robotics, 2022.</p>
+</div>
+<nav class="pager"><span></span><a class="older" href="../../post/real-time-magnetic-sensing-for-soft-3-dof-continuum-robots/"><small>Older</small>Real-Time Magnetic Sensing for Soft 3-DoF Continuum Robots</a></nav>
+</article>
+</main>
+<footer class="site"><div class="wrap">
+<span>&copy; 2026 Mason Mitchell</span>
+<span><a href="mailto:mason.mitchellzone@gmail.com">Email</a> &middot; <a href="https://www.linkedin.com/in/mason-davis-mitchell/" target="_blank" rel="noopener">LinkedIn</a></span>
+</div></footer>
+</body>
+</html>

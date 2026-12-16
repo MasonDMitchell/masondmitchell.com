@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulated RADAR Pulse &amp; Backprojection Imaging with Generic Targets | Mason Mitchell</title>
+<meta name="description" content="This project is a very simple RADAR simulation tool designed for basic SAR imaging testing. Due to the simple nature of the RADAR simulation, methods such ">
+<meta property="og:title" content="Simulated RADAR Pulse &amp; Backprojection Imaging with Generic Targets | Mason Mitchell">
+<meta property="og:description" content="This project is a very simple RADAR simulation tool designed for basic SAR imaging testing. Due to the simple nature of the RADAR simulation, methods such ">
+<meta property="og:url" content="https://masondmitchell.com/post/simulated-backprojection/">
+<link rel="canonical" href="https://masondmitchell.com/post/simulated-backprojection/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/style.css">
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="../../">Mason Mitchell</a>
+<nav><a href="../../">Home</a><a href="../../projects/" aria-current="page">Projects</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+<article class="post">
+<a class="back" href="../../projects/">&larr; All projects</a>
+<p class="kicker">Independent Projects &middot; January 2021</p>
+<h1>Simulated RADAR Pulse &amp; Backprojection Imaging with Generic Targets</h1>
+<ul class="tags"><li>Python</li><li>Simulation</li><li>Drones</li><li>SAR</li></ul>
+<div class="prose">
+<p>This project is a very simple RADAR simulation tool designed for basic SAR imaging testing. Due to the simple nature of the RADAR simulation, methods such as fourier backprojection may not work, however they haven't been tested. The simulated RADAR was modeled from a PulsON 440 RADAR module, mounted to a drone, looking at trihedral corner reflectors in empty space. However, the code is object oriented in nature, and could allow for any of those parameters to be easily changed.</p>
+<p>The RADAR simulation is able to calculate the power return, and place it in a set of rangebins which can be fully customized in resolution and count within the Radar Data class. It takes in any size list of targets, their positions, and RCS based on the operating frequency. To calculate the RCS, the ideal equation is used for a trihedral corner reflector. This equation assumes that the RADAR is facing the corner reflector, and that the corner reflector is facing the RADAR at all samples.</p>
+<figure><img src="../../images/wix/2281de_fc34258be79449728c1ee2fd86fd9d4a.gif" alt="@img 2281de_e1b9f91941bb4b17b2cfdcc0a73b0904~mv2.png |
+@img 2281de_3a83d44256cf41fe8f1e3d9ced891e98~mv2.png |" loading="lazy"><figcaption>@img 2281de_e1b9f91941bb4b17b2cfdcc0a73b0904~mv2.png |
+@img 2281de_3a83d44256cf41fe8f1e3d9ced891e98~mv2.png |</figcaption></figure>
+</div>
+<nav class="pager"><a href="../../post/fast-probabilistic-3-d-curvature-proprioception-with-a-magnetic-soft-sensor/"><small>Newer</small>Fast Probabilistic 3-D Curvature Proprioception with a Magnetic Soft Sensor</a><a class="older" href="../../post/hackmit/"><small>Older</small>HackMIT Project Horus utilizing OCR, NLP, and Semantics Processing</a></nav>
+</article>
+</main>
+<footer class="site"><div class="wrap">
+<span>&copy; 2026 Mason Mitchell</span>
+<span><a href="mailto:mason.mitchellzone@gmail.com">Email</a> &middot; <a href="https://www.linkedin.com/in/mason-davis-mitchell/" target="_blank" rel="noopener">LinkedIn</a></span>
+</div></footer>
+</body>
+</html>
